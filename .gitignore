@@ -1,0 +1,11 @@
+.shop-env/
+.tools/
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite*
+*.db
+*.db-*
+.env
+.env.*
+*.zip

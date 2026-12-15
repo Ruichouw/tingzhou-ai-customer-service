@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>听舟 · 售后工作台</title>
+<style>
+*{box-sizing:border-box}body{background:#f1f5f4;color:#172f32;font:15px/1.65 system-ui;margin:auto;max-width:1120px;padding:4vw}header,form{display:flex;gap:10px;align-items:center}header{justify-content:space-between;margin-bottom:22px}h1{margin:0;font-size:25px}small{display:block;color:#52716d;font-size:12px}main{display:grid;grid-template-columns:1fr 295px;gap:20px}section,aside{background:white;border:1px solid #dce6e4;border-radius:20px;padding:20px;min-width:0}#log{height:50vh;overflow:auto;padding-right:6px}article{width:fit-content;max-width:90%;background:#eff5f4;padding:12px 15px;border-radius:14px;margin-bottom:12px;overflow-wrap:anywhere}.mine,button.primary{margin-left:auto;background:#06655b;color:white}button,input{font:inherit;border:1px solid #dbe5e2;border-radius:10px;padding:9px 12px;background:white;color:inherit}button{cursor:pointer;margin:3px 0}button:hover{border-color:#09937e}button:disabled{opacity:.5}input{min-width:0;flex:1}aside button{width:100%;text-align:left}h3{margin:0 0 12px}hr{border:0;border-top:1px solid #e7eeee;margin:22px 0}#shortcuts{margin:12px 0;font-size:13px}#confirm{background:#fff2da;color:#905216} @media(max-width:750px){main{grid-template-columns:1fr}#log{height:40vh}section{padding:12px}}
+</style>
+<header><div><small>听舟 / RETAIL LAB　·　模拟数据</small><h1>耳机售后工作台</h1></div><button id="reset">新演示</button></header>
+<main><section><div id="log" aria-live="polite"></div><div id="shortcuts"><button>运费谁承担</button> <button>需要什么凭证</button> <button>申请换货</button> <button hidden id="confirm">确认换货</button> <button>取消</button></div><form><input maxlength="500" placeholder="输入问题、订单号或颜色" required aria-label="消息"><button class="primary">发送</button></form></section>
+<aside><h3>我的订单</h3><button>W101 · 黑色耳机　签收 2 天</button><button>W102 · 白色耳机　签收 4 天</button><button>W103 · 蓝色耳机　运输中</button><button>W104 · 绿色耳机　签收 10 天</button><hr><h3>换货工单</h3><div id="tickets"></div><hr><small>仅供本地演示，未对接真实商城。点击订单可切换当前办理对象。新演示会开启独立会话。</small></aside></main>
+<script>
+const $=s=>document.querySelector(s),log=$('#log');let busy=false;
+function bubble(text,mine=false){const el=document.createElement('article');el.textContent=text;if(mine)el.className='mine';log.append(el);return el}
+async function send(msg){if(busy)return;busy=true;document.querySelectorAll('button').forEach(b=>b.disabled=true);if(msg)bubble(msg,true);$('input').value='';
+try{const response=await fetch('/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:localStorage.shopSid,msg})});const data=await response.json();localStorage.shopSid=data.sid;const el=bubble(data.reply);
+for(const text of [...data.docs.map(([key,t])=>key+' · '+t),data.trace]){const line=document.createElement('small');line.textContent=text;el.append(line)}
+$('#confirm').hidden=!data.confirm;$('#tickets').innerText=data.tickets.map(([id,oid,state])=>`#${id} · ${oid} · ${state}`).join('\n')||'暂无工单';
+for(const [id,oid,state] of data.tickets){if(state!=='待复核')continue;const btn=document.createElement('button');btn.textContent=`模拟复核通过 #${id}`;btn.onclick=()=>send(btn.textContent);$('#tickets').append(btn)}}
+catch{bubble('请求未完成，刷新页面可核对工单状态。')}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);log.scrollTop=log.scrollHeight}}
+$('form').onsubmit=e=>{e.preventDefault();send($('input').value.trim())};document.querySelectorAll('#shortcuts button,aside button').forEach(b=>b.onclick=()=>send(b.textContent));$('#reset').onclick=()=>{localStorage.removeItem('shopSid');location.reload()};send('');
+</script></html>
